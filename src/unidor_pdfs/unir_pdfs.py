@@ -459,8 +459,9 @@ class PDFMergerApp:
                 result["value"] = tuple(str(path) for path in sorted(selected_files))
             dialog.destroy()
 
-        def render_directory(directory):
+        def render_directory(directory, reset_scroll=True):
             nonlocal current_directory
+            scroll_position = list_frame._parent_canvas.yview()[0]
             try:
                 directory = directory.expanduser().resolve()
                 if not directory.is_dir():
@@ -531,6 +532,10 @@ class PDFMergerApp:
                     text_color=("gray45", "gray65"),
                 ).pack(pady=24)
             update_status()
+            list_frame.update_idletasks()
+            list_frame._parent_canvas.yview_moveto(
+                0 if reset_scroll else scroll_position
+            )
 
         def update_status():
             if save:
@@ -548,7 +553,7 @@ class PDFMergerApp:
                 selected_files.remove(path)
             else:
                 selected_files.add(path)
-            render_directory(current_directory)
+            render_directory(current_directory, reset_scroll=False)
 
         def navigate_to_path():
             render_directory(Path(current_path.get()))
