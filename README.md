@@ -1,6 +1,6 @@
 # Unidor y compresor de PDFs
 
-Aplicación de escritorio para unir varios archivos PDF en uno solo o comprimir un PDF existente. Permite elegir el nivel de compresión, ordenar los documentos antes de procesarlos y seleccionar dónde guardar el resultado.
+Aplicación de escritorio para unir y comprimir archivos PDF, o convertirlos a Markdown. Permite ordenar documentos antes de procesarlos y seleccionar dónde guardar el resultado.
 
 <img width="522" height="572" alt="{835DA99D-F035-4ED4-96C6-4A1C21DA8CFB}" src="https://github.com/user-attachments/assets/995387f6-08a7-4993-9bb4-709d389a4e97" />
 
@@ -8,6 +8,7 @@ Aplicación de escritorio para unir varios archivos PDF en uno solo o comprimir 
 
 - **Unir varios PDF** en el orden que elijas.
 - **Comprimir un PDF** sin necesidad de combinarlo con otros.
+- **Convertir uno o varios PDF a Markdown**, conservando títulos, texto e imágenes cuando se pueden identificar. Las imágenes se guardan en una carpeta junto al archivo `.md`.
 - **Cuatro niveles de compresión:** sin compresión, baja, media y alta.
 - **Ordenar documentos** arrastrándolos en la lista antes de procesarlos.
 - **Añadir archivos desde el explorador integrado**, navegar por carpetas y seleccionar varios PDF.
@@ -31,11 +32,13 @@ En Windows, SmartScreen puede mostrar un aviso al ejecutar un archivo descargado
 
 1. Pulsa **Agregar PDFs** y selecciona uno o varios archivos, navega desde el explorador integrado o arrastra archivos PDF desde el escritorio a la ventana.
 2. Si seleccionaste varios documentos, arrástralos en la lista para establecer el orden. Usa **Eliminar selección** o **Limpiar lista** si necesitas modificarla.
-3. Pulsa **Procesar PDF(s)** y selecciona el nivel de compresión.
+3. Pulsa **Procesar PDF(s)** para unir o comprimir y selecciona el nivel de compresión, o pulsa **Convertir a Markdown** para crear un `.md` con los PDF seleccionados.
 4. Elige la carpeta y el nombre del archivo de salida.
-5. Espera a que termine el procesamiento; la aplicación indicará el progreso y confirmará dónde guardó el PDF.
+5. Espera a que termine el procesamiento; la aplicación confirmará dónde guardó el resultado.
 
 Con un único archivo seleccionado, la aplicación genera una versión comprimida. Con varios archivos, los combina y optimiza en un solo PDF.
+
+Al convertir varios PDF, se crea un único documento Markdown en el orden de la lista. Las imágenes extraídas se guardan en una carpeta complementaria junto al `.md`.
 
 ## Actualizaciones automáticas
 

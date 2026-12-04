@@ -10,6 +10,9 @@ from tkinterdnd2 import DND_FILES, TkinterDnD
 import pymupdf
 from unidor_pdfs.app_version import APP_VERSION
 from unidor_pdfs.pdf_files import collect_pdf_files
+from unidor_pdfs.markdown_converter import (
+    convert_pdfs_to_markdown as convert_pdf_files_to_markdown,
+)
 from unidor_pdfs.version_utils import is_newer_version
 from unidor_pdfs.update_manager import (
     download_update,
@@ -33,8 +36,8 @@ def resource_path(relative_path):
 class PDFMergerApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Unidor y Compresor de PDFs")
-        self.root.geometry("520x540")
+        self.root.title("Gestor de PDFs")
+        self.root.geometry("520x590")
         self.root.resizable(False, False)
 
         self.app_icon = PhotoImage(
@@ -60,7 +63,7 @@ class PDFMergerApp:
         # Título principal
         self.label = ctk.CTkLabel(
             self.main_frame, 
-            text="Gestor y Compresor de PDFs", 
+            text="Gestor de PDFs",
             font=ctk.CTkFont(family="Helvetica", size=18, weight="bold")
         )
         self.label.pack(anchor="w", pady=(0, 10))
@@ -129,6 +132,18 @@ class PDFMergerApp:
             command=self.start_processing_workflow
         )
         self.btn_merge.pack(fill="x")
+
+        self.btn_markdown = ctk.CTkButton(
+            self.main_frame,
+            text="Convertir a Markdown",
+            font=ctk.CTkFont(size=13, weight="bold"),
+            fg_color="#7c3aed",
+            hover_color="#6d28d9",
+            corner_radius=8,
+            height=38,
+            command=self.start_markdown_workflow,
+        )
+        self.btn_markdown.pack(fill="x", pady=(8, 0))
 
         self.version_label = ctk.CTkLabel(
             self.main_frame,
@@ -363,7 +378,9 @@ class PDFMergerApp:
         y = parent.winfo_rooty() + (parent.winfo_height() - height) // 2
         dialog.geometry(f"{width}x{height}+{max(x, 0)}+{max(y, 0)}")
 
-    def _show_pdf_file_dialog(self, title, save=False):
+    def _show_file_dialog(
+        self, title, save=False, extension=".pdf", file_type_label="PDF"
+    ):
         dialog = ctk.CTkToplevel(self.root)
         dialog.title(title)
         dialog.geometry("680x520")
@@ -427,8 +444,8 @@ class PDFMergerApp:
                         parent=dialog,
                     )
                     return
-                if Path(name).suffix.casefold() != ".pdf":
-                    name += ".pdf"
+                if Path(name).suffix.casefold() != extension:
+                    name += extension
                 output_path = current_directory / name
                 if output_path.exists() and not self.show_message(
                     "Confirmar reemplazo",
@@ -467,9 +484,10 @@ class PDFMergerApp:
                 widget.destroy()
 
             folders = [entry for entry in entries if entry.is_dir()]
-            pdfs = [
+            matching_files = [
                 entry for entry in entries
-                if entry.is_file() and entry.suffix.casefold() == ".pdf"
+                if entry.is_file()
+                and entry.suffix.casefold() == extension
             ]
             for entry in folders:
                 button = ctk.CTkButton(
@@ -483,7 +501,7 @@ class PDFMergerApp:
                 )
                 button.pack(fill="x", pady=2, padx=2)
 
-            for entry in pdfs:
+            for entry in matching_files:
                 if save:
                     command = lambda item=entry: filename.set(item.name)
                     text = f"📄  {entry.name}"
@@ -503,17 +521,25 @@ class PDFMergerApp:
                     command=command,
                 ).pack(fill="x", pady=2, padx=2)
 
-            if not folders and not pdfs:
+            if not folders and not matching_files:
                 ctk.CTkLabel(
                     list_frame,
-                    text="No hay carpetas ni archivos PDF en esta ubicación.",
+                    text=(
+                        f"No hay carpetas ni archivos {file_type_label} "
+                        "en esta ubicación."
+                    ),
                     text_color=("gray45", "gray65"),
                 ).pack(pady=24)
             update_status()
 
         def update_status():
             if save:
-                status.configure(text="Selecciona una carpeta y escribe el nombre del PDF.")
+                status.configure(
+                    text=(
+                        f"Selecciona una carpeta y escribe el nombre del "
+                        f"archivo {file_type_label}."
+                    )
+                )
             else:
                 status.configure(text=f"{len(selected_files)} archivo(s) seleccionado(s)")
 
@@ -566,7 +592,7 @@ class PDFMergerApp:
         return result["value"]
 
     def select_files(self):
-        files = self._show_pdf_file_dialog("Seleccionar archivos PDF")
+        files = self._show_file_dialog("Seleccionar archivos PDF")
         if not files:
             return
         _, rejected_count = self._add_pdf_files(files)
@@ -773,7 +799,7 @@ class PDFMergerApp:
         es_unico_archivo = len(self.pdf_files) == 1
         titulo_dialogo = "Guardar PDF comprimido como..." if es_unico_archivo else "Guardar PDF unido como..."
 
-        output_file = self._show_pdf_file_dialog(titulo_dialogo, save=True)
+        output_file = self._show_file_dialog(titulo_dialogo, save=True)
 
         if not output_file:
             return
@@ -797,6 +823,7 @@ class PDFMergerApp:
         self._center_dialog(progress_dialog, self.root, 360, 140)
 
         self.btn_merge.configure(state="disabled")
+        self.btn_markdown.configure(state="disabled")
         self.btn_select.configure(state="disabled")
 
         threading.Thread(
@@ -804,6 +831,87 @@ class PDFMergerApp:
             args=(output_file, nivel, es_unico_archivo, progress_dialog, progress_bar, lbl_percent), 
             daemon=True
         ).start()
+
+    def start_markdown_workflow(self):
+        if not self.pdf_files:
+            self.show_message(
+                "Advertencia",
+                "No hay archivos PDF seleccionados para convertir.",
+                kind="warning",
+            )
+            return
+
+        output_file = self._show_file_dialog(
+            "Guardar Markdown como...",
+            save=True,
+            extension=".md",
+            file_type_label="Markdown",
+        )
+        if not output_file:
+            return
+
+        progress_dialog = ctk.CTkToplevel(self.root)
+        progress_dialog.title("Convirtiendo a Markdown...")
+        progress_dialog.geometry("360x120")
+        progress_dialog.resizable(False, False)
+        progress_dialog.transient(self.root)
+        progress_dialog.protocol("WM_DELETE_WINDOW", lambda: None)
+        progress_dialog.grab_set()
+        ctk.CTkLabel(
+            progress_dialog,
+            text="Extrayendo texto e imágenes de los PDF...",
+            font=ctk.CTkFont(size=12),
+        ).pack(pady=25)
+        progress_bar = ctk.CTkProgressBar(progress_dialog, width=300)
+        progress_bar.pack(pady=(0, 20))
+        progress_bar.start()
+        self._center_dialog(progress_dialog, self.root, 360, 120)
+
+        self.btn_merge.configure(state="disabled")
+        self.btn_markdown.configure(state="disabled")
+        self.btn_select.configure(state="disabled")
+        self.btn_remove.configure(state="disabled")
+        self.btn_clear.configure(state="disabled")
+
+        threading.Thread(
+            target=self.convert_pdfs_to_markdown,
+            args=(tuple(self.pdf_files), output_file, progress_dialog, progress_bar),
+            daemon=True,
+        ).start()
+
+    def convert_pdfs_to_markdown(
+        self, pdf_files, output_file, progress_dialog, progress_bar
+    ):
+        try:
+            convert_pdf_files_to_markdown(pdf_files, output_file)
+            self.root.after(
+                0,
+                lambda pd=progress_dialog, pb=progress_bar: [
+                    pb.stop(),
+                    pd.destroy(),
+                    self.show_message(
+                        "Éxito",
+                        f"¡Conversión completada!\nGuardado en:\n{output_file}",
+                    ),
+                    self.clear_list(),
+                    self.reset_ui(),
+                ],
+            )
+        except Exception as error:
+            error_message = str(error)
+            self.root.after(
+                0,
+                lambda err=error_message, pd=progress_dialog, pb=progress_bar: [
+                    pb.stop(),
+                    pd.destroy(),
+                    self.show_message(
+                        "Error",
+                        f"No se pudieron convertir los PDF a Markdown:\n{err}",
+                        kind="error",
+                    ),
+                    self.reset_ui(),
+                ],
+            )
 
     def process_pdfs_pymupdf(self, output_file, nivel, es_unico_archivo, progress_dialog, progress_bar, lbl_percent):
         try:
@@ -892,7 +1000,10 @@ class PDFMergerApp:
 
     def reset_ui(self):
         self.btn_merge.configure(state="normal")
+        self.btn_markdown.configure(state="normal")
         self.btn_select.configure(state="normal")
+        self.btn_remove.configure(state="normal")
+        self.btn_clear.configure(state="normal")
 
 if __name__ == "__main__":
     root = ctk.CTk()

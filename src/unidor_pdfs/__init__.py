@@ -1,1 +1,1 @@
-"""Aplicación de escritorio para unir y comprimir archivos PDF."""
+"""Aplicación de escritorio para unir, comprimir y convertir archivos PDF."""
