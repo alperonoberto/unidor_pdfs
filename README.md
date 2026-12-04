@@ -2,7 +2,7 @@
 
 Aplicación de escritorio para unir y comprimir archivos PDF, o convertirlos a Markdown. Permite ordenar documentos antes de procesarlos y seleccionar dónde guardar el resultado.
 
-<img width="522" height="572" alt="{835DA99D-F035-4ED4-96C6-4A1C21DA8CFB}" src="https://github.com/user-attachments/assets/995387f6-08a7-4993-9bb4-709d389a4e97" />
+<img width="516" height="612" alt="screenshot_new" src="https://github.com/user-attachments/assets/52c21c28-a567-4645-8fed-2ad417a8a4ff" />
 
 ## Funcionalidades
 
