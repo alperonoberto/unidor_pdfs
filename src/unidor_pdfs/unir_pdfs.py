@@ -10,6 +10,7 @@ from tkinterdnd2 import DND_FILES, TkinterDnD
 import pymupdf
 from unidor_pdfs.app_version import APP_VERSION
 from unidor_pdfs.pdf_files import collect_pdf_files
+from unidor_pdfs.pdf_compression import optimize_pdf_images
 from unidor_pdfs.markdown_converter import (
     convert_pdfs_to_markdown as convert_pdf_files_to_markdown,
 )
@@ -760,7 +761,7 @@ class PDFMergerApp:
             ("Sin compresión (Máxima calidad)", "ninguna"),
             ("Compresión baja (Calidad alta)", "baja"),
             ("Compresión media (Recomendado)", "medio"),
-            ("Compresión alta (Más ligero)", "alta")
+            ("Compresión alta (reduce resolución y calidad)", "alta")
         ]
 
         for text, val in options:
@@ -944,31 +945,19 @@ class PDFMergerApp:
             progress_bar.set(0.8)
             lbl_percent.configure(text="80% (Optimización final...)")
 
-            garbage_val = 0
-            deflate_val = False
-            deflate_images_val = False
-
-            if nivel == "baja":
-                garbage_val = 2
-                deflate_val = True
-                deflate_images_val = True
-            elif nivel == "medio":
-                garbage_val = 4
-                deflate_val = True
-                deflate_images_val = True
-            elif nivel == "alta":
-                garbage_val = 4
-                deflate_val = True
-                deflate_images_val = True
+            optimize_pdf_images(doc_salida, nivel)
+            comprimir = nivel != "ninguna"
 
             progress_bar.set(0.9)
             lbl_percent.configure(text="90% (Guardando en disco...)")
 
             doc_salida.save(
                 output_file,
-                garbage=garbage_val,
-                deflate=deflate_val,
-                deflate_images=deflate_images_val
+                garbage=4 if comprimir else 0,
+                deflate=comprimir,
+                deflate_images=comprimir,
+                deflate_fonts=comprimir,
+                use_objstms=comprimir,
             )
             
             doc_salida.close()

@@ -10,6 +10,7 @@ Aplicación de escritorio para unir y comprimir archivos PDF, o convertirlos a M
 - **Comprimir un PDF** sin necesidad de combinarlo con otros.
 - **Convertir uno o varios PDF a Markdown**, intentando conservar títulos, texto, listas, tablas, enlaces, estilos e imágenes. Las imágenes se guardan en una carpeta junto al archivo `.md`.
 - **Cuatro niveles de compresión:** sin compresión, baja, media y alta.
+- Los niveles comprimidos optimizan las imágenes incrustadas; la compresión alta puede reducir su resolución y calidad.
 - **Ordenar documentos** arrastrándolos en la lista antes de procesarlos.
 - **Añadir archivos desde el explorador integrado**, navegar por carpetas y seleccionar varios PDF.
 - **Arrastrar varios PDF desde el escritorio** directamente a la ventana de la aplicación.
