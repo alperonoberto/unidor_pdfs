@@ -8,7 +8,7 @@ Aplicación de escritorio para unir y comprimir archivos PDF, o convertirlos a M
 
 - **Unir varios PDF** en el orden que elijas.
 - **Comprimir un PDF** sin necesidad de combinarlo con otros.
-- **Convertir uno o varios PDF a Markdown**, conservando títulos, texto e imágenes cuando se pueden identificar. Las imágenes se guardan en una carpeta junto al archivo `.md`.
+- **Convertir uno o varios PDF a Markdown**, intentando conservar títulos, texto, listas, tablas, enlaces, estilos e imágenes. Las imágenes se guardan en una carpeta junto al archivo `.md`.
 - **Cuatro niveles de compresión:** sin compresión, baja, media y alta.
 - **Ordenar documentos** arrastrándolos en la lista antes de procesarlos.
 - **Añadir archivos desde el explorador integrado**, navegar por carpetas y seleccionar varios PDF.
@@ -38,7 +38,7 @@ En Windows, SmartScreen puede mostrar un aviso al ejecutar un archivo descargado
 
 Con un único archivo seleccionado, la aplicación genera una versión comprimida. Con varios archivos, los combina y optimiza en un solo PDF.
 
-Al convertir varios PDF, se crea un único documento Markdown en el orden de la lista. Las imágenes extraídas se guardan en una carpeta complementaria junto al `.md`.
+Al convertir varios PDF, se crea un único documento Markdown en el orden de la lista. Las imágenes extraídas se guardan en una carpeta complementaria junto al `.md`. La detección de tablas, listas y encabezados es heurística y depende de la estructura del PDF; los documentos escaneados requieren OCR, que no está incluido.
 
 ## Actualizaciones automáticas
 

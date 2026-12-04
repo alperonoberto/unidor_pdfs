@@ -43,7 +43,7 @@ class ConvertPdfsToMarkdownTests(unittest.TestCase):
             markdown = output_path.read_text(encoding="utf-8")
             self.assertIn("# informe", markdown)
             self.assertIn("## Titulo principal", markdown)
-            self.assertIn("### Subtitulo", markdown)
+            self.assertIn("### **Subtitulo**", markdown)
             self.assertIn("Texto normal 0", markdown)
 
             image_links = [
@@ -55,6 +55,63 @@ class ConvertPdfsToMarkdownTests(unittest.TestCase):
             self.assertTrue(
                 image_path.is_relative_to(directory / "informe_images_2")
             )
+
+    def test_converts_bulleted_numbered_lists_and_tables(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            pdf_path = directory / "elementos.pdf"
+            output_path = directory / "elementos.md"
+
+            document = pymupdf.open()
+            page = document.new_page()
+            page.insert_text((60, 40), "Elementos", fontsize=20)
+            page.insert_text((60, 80), "• Elemento uno", fontsize=11)
+            page.insert_text((60, 100), "• Elemento dos", fontsize=11)
+            page.insert_text((60, 140), "1. Primer paso", fontsize=11)
+            page.insert_text((60, 160), "2. Segundo paso", fontsize=11)
+            page.insert_text(
+                (60, 185), "Texto en negrita", fontsize=11, fontname="hebo"
+            )
+            page.insert_text((60, 320), "Visitar sitio", fontsize=11)
+            link_rect = page.search_for("Visitar sitio")[0]
+            page.insert_link(
+                {
+                    "kind": pymupdf.LINK_URI,
+                    "from": link_rect,
+                    "uri": "https://example.com",
+                }
+            )
+
+            shape = page.new_shape()
+            for x in (60, 180, 300):
+                shape.draw_line((x, 220), (x, 310))
+            for y in (220, 250, 280, 310):
+                shape.draw_line((60, y), (300, y))
+            shape.finish(color=(0, 0, 0), width=1)
+            shape.commit()
+            page.insert_text((70, 240), "Nombre", fontsize=10)
+            page.insert_text((190, 240), "Edad", fontsize=10)
+            page.insert_text((70, 270), "Ana", fontsize=10)
+            page.insert_text((190, 270), "30", fontsize=10)
+            page.insert_text((70, 300), "Luis", fontsize=10)
+            page.insert_text((190, 300), "25", fontsize=10)
+            document.save(pdf_path)
+            document.close()
+
+            convert_pdfs_to_markdown([pdf_path], output_path)
+
+            markdown = output_path.read_text(encoding="utf-8")
+            self.assertIn("- Elemento uno", markdown)
+            self.assertIn("- Elemento dos", markdown)
+            self.assertIn("1. Primer paso", markdown)
+            self.assertIn("2. Segundo paso", markdown)
+            self.assertIn("**Texto en negrita**", markdown)
+            self.assertIn(
+                "[Visitar sitio](<https://example.com>)", markdown
+            )
+            self.assertIn("| Nombre |  | Edad |", markdown)
+            self.assertIn("| Ana |  | 30 |", markdown)
+            self.assertIn("| Luis |  | 25 |", markdown)
 
     def test_combines_multiple_pdfs_and_avoids_existing_image_folder(self):
         with tempfile.TemporaryDirectory() as directory:
